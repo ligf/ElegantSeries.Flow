@@ -466,7 +466,7 @@ public sealed partial class NavigationService
             _currentLifecycleMarker.Value = marker;
             try
             {
-                await asyncAware.OnNavigatedToAsync(parameter, token).ConfigureAwait(false);
+                await asyncAware.DeliverNavigationParameterAsync(parameter, token).ConfigureAwait(false);
             }
             catch (OperationCanceledException ex) when (token.IsCancellationRequested)
             {
@@ -502,7 +502,7 @@ public sealed partial class NavigationService
             _currentLifecycleMarker.Value = marker;
             try
             {
-                aware.OnNavigatedTo(parameter);
+                aware.DeliverNavigationParameter(parameter);
             }
             catch (Exception ex)
             {

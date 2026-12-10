@@ -303,12 +303,14 @@ public interface INavigationAware
 {
     void OnNavigatedTo(object? parameter);  // 用 INavigationAware<T> 实现强类型
     void OnNavigatedFrom();
+    void DeliverNavigationParameter(object? parameter);  // 服务分发入口——已提供默认实现，不要自己实现
 }
 
 public interface INavigationAwareAsync   // 需要 await 时用这个，代替 INavigationAware
 {
     Task OnNavigatedToAsync(object? parameter, CancellationToken cancellationToken = default);
     Task OnNavigatedFromAsync(CancellationToken cancellationToken = default);
+    Task DeliverNavigationParameterAsync(object? parameter, CancellationToken cancellationToken = default);  // 服务分发入口——已提供默认实现，不要自己实现
 }
 
 public interface INavigationGuard

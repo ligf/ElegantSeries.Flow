@@ -7,11 +7,13 @@ ElegantSeries.Flow.Locating.ViewCreationContext.RegionName.get -> string?
 ElegantSeries.Flow.Locating.ViewCreationContext.ViewCreationContext(ElegantSeries.Flow.Navigation.INavigationViewModel! viewModel, string? regionName, object? parameter) -> void
 ElegantSeries.Flow.Locating.ViewCreationContext.ViewModel.get -> ElegantSeries.Flow.Navigation.INavigationViewModel!
 ElegantSeries.Flow.Navigation.INavigationAware
+ElegantSeries.Flow.Navigation.INavigationAware.DeliverNavigationParameter(object? parameter) -> void
 ElegantSeries.Flow.Navigation.INavigationAware.OnNavigatedFrom() -> void
 ElegantSeries.Flow.Navigation.INavigationAware.OnNavigatedTo(object? parameter) -> void
 ElegantSeries.Flow.Navigation.INavigationAware<TParam>
 ElegantSeries.Flow.Navigation.INavigationAware<TParam>.OnNavigatedTo(TParam parameter) -> void
 ElegantSeries.Flow.Navigation.INavigationAwareAsync
+ElegantSeries.Flow.Navigation.INavigationAwareAsync.DeliverNavigationParameterAsync(object? parameter, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 ElegantSeries.Flow.Navigation.INavigationAwareAsync.OnNavigatedFromAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 ElegantSeries.Flow.Navigation.INavigationAwareAsync.OnNavigatedToAsync(object? parameter, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 ElegantSeries.Flow.Navigation.INavigationAwareAsync<TParam>
