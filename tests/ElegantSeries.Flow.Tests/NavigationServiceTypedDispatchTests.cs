@@ -475,6 +475,89 @@ public class NavigationServiceTypedDispatchTests
         Assert.Equal(0, vm.UntypedCallCount);
     }
 
+    // ── Refresh reactivation (the second delivery call site) ────
+
+    [Fact]
+    public async Task Refresh_DoubleWritten_InvokesTypedWithNewParameter()
+    {
+        var svc = CreateService<DoubleWrittenAsyncViewModel>();
+        await svc.NavigateToAsync<DoubleWrittenAsyncViewModel, DispatchParam>(new DispatchParam(1));
+
+        var refreshed = new DispatchParam(2);
+        var result = await svc.NavigateToAsync<DoubleWrittenAsyncViewModel, DispatchParam>(
+            refreshed, refreshIfActive: true);
+
+        Assert.True(result);
+        var vm = (DoubleWrittenAsyncViewModel)svc.GetCurrentViewModel()!;
+        Assert.Same(refreshed, vm.TypedReceived);
+        Assert.Equal(0, vm.UntypedCallCount);
+    }
+
+    [Fact]
+    public async Task Refresh_DoubleWritten_MismatchedParam_ThrowsArgumentException()
+    {
+        var svc = CreateService<DoubleWrittenAsyncViewModel>();
+        await svc.NavigateToAsync<DoubleWrittenAsyncViewModel, DispatchParam>(new DispatchParam(1));
+
+        var ex = await Assert.ThrowsAsync<ArgumentException>(
+            async () => await svc.NavigateToAsync<DoubleWrittenAsyncViewModel, string>(
+                "wrong", refreshIfActive: true));
+
+        Assert.Contains("type mismatch", ex.Message);
+    }
+
+    // ── Typed interface reached through an intermediate interface ─
+
+    private interface IWorkspaceAware : INavigationAwareAsync<DispatchParam>
+    {
+    }
+
+    private sealed class IntermediateInterfaceViewModel
+        : NavigationViewModelBase, IWorkspaceAware
+    {
+        public DispatchParam? TypedReceived { get; private set; }
+        public int UntypedCallCount { get; private set; }
+
+        public Task OnNavigatedToAsync(DispatchParam parameter, CancellationToken cancellationToken)
+        {
+            TypedReceived = parameter;
+            return Task.CompletedTask;
+        }
+
+        public Task OnNavigatedToAsync(object? parameter, CancellationToken cancellationToken)
+        {
+            UntypedCallCount++;
+            return Task.CompletedTask;
+        }
+
+        public Task OnNavigatedFromAsync(CancellationToken cancellationToken) => Task.CompletedTask;
+    }
+
+    [Fact]
+    public async Task IntermediateInterface_MatchingParam_InvokesTypedOnly()
+    {
+        var svc = CreateService<IntermediateInterfaceViewModel>();
+        var param = new DispatchParam(31);
+
+        var result = await svc.NavigateToAsync<IntermediateInterfaceViewModel, DispatchParam>(param);
+
+        Assert.True(result);
+        var vm = (IntermediateInterfaceViewModel)svc.GetCurrentViewModel()!;
+        Assert.Same(param, vm.TypedReceived);
+        Assert.Equal(0, vm.UntypedCallCount);
+    }
+
+    [Fact]
+    public async Task IntermediateInterface_MismatchedParam_ThrowsArgumentException()
+    {
+        var svc = CreateService<IntermediateInterfaceViewModel>();
+
+        var ex = await Assert.ThrowsAsync<ArgumentException>(
+            async () => await svc.NavigateToAsync<IntermediateInterfaceViewModel, string>("wrong"));
+
+        Assert.Contains("type mismatch", ex.Message);
+    }
+
     // ── Typed callback throws: original exception surfaces ───────
 
     private sealed class ThrowingTypedAsyncViewModel
