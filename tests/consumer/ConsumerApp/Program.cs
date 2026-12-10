@@ -44,6 +44,8 @@ services.AddElegantSeriesFlowRouting(routes => routes
     }));
 services.AddTransient<AlphaViewModel>();
 services.AddTransient<BetaViewModel>();
+services.AddTransient<TypedConsumerViewModel>();
+services.AddTransient<TypedIntConsumerViewModel>();
 services.AddElegantSeriesFlowViews(views => views.RegisterAttributedViews());
 
 using var provider = services.BuildServiceProvider();
@@ -127,6 +129,34 @@ Check(await router.NavigateAsync("alpha/consumer"), "Routing placeholder route n
 Check(capturedRouteName == "consumer", "Routing parameter factory received the placeholder value");
 Check(!await router.TryNavigateAsync("no/such/route"), "Routing TryNavigate returns false for an unknown URI");
 
+// Typed parameter dispatch: the double-written ViewModel (typed and
+// untyped callbacks side by side, the shape Visual Studio's "implement
+// interface" generates) must receive its parameter through the typed
+// callback, and a mismatched parameter must surface ArgumentException.
+Check(await navigation.NavigateToAsync<TypedConsumerViewModel, string>("typed-value"), "navigate to Typed (double-written)");
+var typedVm = (TypedConsumerViewModel)navigation.GetCurrentViewModel()!;
+Check(typedVm.TypedReceived == "typed-value", "typed callback received the parameter");
+Check(typedVm.UntypedCallCount == 0, "untyped callback was not called for the typed page");
+Check(await navigation.GoBackAsync(), "go back from Typed");
+// Reset (not a default Push): a default Push to the already-active type
+// would be a self no-op and never reach the callback at all.
+var mismatchThrew = false;
+try
+{
+    await navigation.NavigateToAsync<TypedConsumerViewModel, int>(42, operation: NavigationOperation.Reset);
+}
+catch (ArgumentException)
+{
+    mismatchThrew = true;
+}
+Check(mismatchThrew, "mismatched parameter throws ArgumentException");
+Check(await navigation.NavigateToAsync<AlphaViewModel>(), "navigate back to Alpha after the mismatch");
+Check(await navigation.NavigateToAsync<TypedIntConsumerViewModel, int>(42), "navigate to TypedInt (double-written)");
+var typedIntVm = (TypedIntConsumerViewModel)navigation.GetCurrentViewModel()!;
+Check(typedIntVm.TypedReceived == 42, "typed callback received the value-type parameter");
+Check(typedIntVm.UntypedCallCount == 0, "untyped callback was not called for the value-typed page");
+Check(await navigation.GoBackAsync(), "go back from TypedInt");
+
 // The Journal package's decorator wrapped the packaged core's
 // navigation service, so every navigation above was recorded; the
 // routed string parameter was frozen with the registered serializer.
@@ -157,6 +187,52 @@ public sealed class AlphaViewModel : NavigationViewModelBase
 /// proves the Mvvm package's base class satisfies the navigation contracts.</summary>
 public sealed class BetaViewModel : ElegantSeries.Flow.Mvvm.BaseViewModel
 {
+}
+
+/// <summary>Double-written typed page: declares the untyped callback next to
+/// the typed one. The packaged core must still dispatch to the typed
+/// callback (and reject a mismatched parameter).</summary>
+public sealed class TypedConsumerViewModel : NavigationViewModelBase, INavigationAwareAsync<string>
+{
+    public string? TypedReceived { get; private set; }
+    public int UntypedCallCount { get; private set; }
+
+    public Task OnNavigatedToAsync(string parameter, CancellationToken cancellationToken)
+    {
+        TypedReceived = parameter;
+        return Task.CompletedTask;
+    }
+
+    public Task OnNavigatedToAsync(object? parameter, CancellationToken cancellationToken)
+    {
+        UntypedCallCount++;
+        return Task.CompletedTask;
+    }
+
+    public Task OnNavigatedFromAsync(CancellationToken cancellationToken) => Task.CompletedTask;
+}
+
+/// <summary>Double-written typed page with a value-type parameter: the
+/// packaged core must dispatch to the typed callback for it as well,
+/// including under Native AOT.</summary>
+public sealed class TypedIntConsumerViewModel : NavigationViewModelBase, INavigationAwareAsync<int>
+{
+    public int? TypedReceived { get; private set; }
+    public int UntypedCallCount { get; private set; }
+
+    public Task OnNavigatedToAsync(int parameter, CancellationToken cancellationToken)
+    {
+        TypedReceived = parameter;
+        return Task.CompletedTask;
+    }
+
+    public Task OnNavigatedToAsync(object? parameter, CancellationToken cancellationToken)
+    {
+        UntypedCallCount++;
+        return Task.CompletedTask;
+    }
+
+    public Task OnNavigatedFromAsync(CancellationToken cancellationToken) => Task.CompletedTask;
 }
 
 /// <summary>View for <see cref="AlphaViewModel"/>, declared for the

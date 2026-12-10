@@ -333,12 +333,14 @@ public interface INavigationAware
 {
     void OnNavigatedTo(object? parameter);  // strongly-typed via INavigationAware<T>
     void OnNavigatedFrom();
+    void DeliverNavigationParameter(object? parameter);  // service dispatch entry point — default implementation provided, do not implement
 }
 
 public interface INavigationAwareAsync   // implement INSTEAD of INavigationAware when you need await
 {
     Task OnNavigatedToAsync(object? parameter, CancellationToken cancellationToken = default);
     Task OnNavigatedFromAsync(CancellationToken cancellationToken = default);
+    Task DeliverNavigationParameterAsync(object? parameter, CancellationToken cancellationToken = default);  // service dispatch entry point — default implementation provided, do not implement
 }
 
 public interface INavigationGuard

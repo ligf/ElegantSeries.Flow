@@ -5,6 +5,32 @@ All notable changes to ElegantSeries.Flow are recorded here, starting with
 contain breaking changes; every breaking change is listed with the migration
 it requires.
 
+## Unreleased
+
+### Fixed
+
+- **Strongly-typed lifecycle callbacks are now dispatched through a
+  dedicated delivery member.** Previously the dispatch relied on the
+  default interface implementations of the untyped callbacks of
+  `INavigationAwareAsync<TParam>` and `INavigationAware<TParam>`, so a
+  ViewModel that also declared the untyped callback in its class (the
+  shape Visual Studio's "implement interface" generates) silently
+  shadowed the dispatch: the typed callback never ran, and a parameter of
+  the wrong type was silently accepted instead of throwing the documented
+  `ArgumentException`. The untyped interfaces now declare
+  `DeliverNavigationParameterAsync` / `DeliverNavigationParameter` with
+  default implementations, the typed interfaces provide the dispatch
+  through that member, and the navigation service calls it. Now, when a
+  ViewModel implements a typed interface, a matching parameter always
+  reaches the typed callback (the untyped callback is not called), and a
+  mismatched parameter throws `ArgumentException`. ViewModels that
+  implement only the typed or only the untyped callbacks behave exactly
+  as before. A ViewModel that implements two different typed interfaces
+  must now resolve the ambiguous default implementations itself
+  (compiler error CS8705 points at the affected members, including the
+  delivery member), where previously it was forced to implement the
+  untyped callback and the typed callbacks were silently skipped.
+
 ## 1.0.0-rc.3
 
 Changes since 1.0.0-rc.2.
