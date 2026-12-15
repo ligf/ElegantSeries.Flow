@@ -55,9 +55,10 @@ public interface IViewLocator
     /// view is created for: the ViewModel, the region it is displayed in, and
     /// the parameter it was most recently activated with. Use this overload
     /// when view creation depends on the region or the navigation parameter.
-    /// The factory runs on the UI thread, once per ViewModel instance (views
-    /// are cached per instance), so it cannot be used to change the view of a
-    /// kept-alive page on re-activation.
+    /// The factory runs on the UI thread each time a view is created. The
+    /// navigation host caches views per ViewModel instance, so in the hosted
+    /// flow it runs once per instance and cannot be used to change the view
+    /// of a kept-alive page on re-activation.
     /// </summary>
     /// <typeparam name="TViewModel">The ViewModel type the view is created for.</typeparam>
     /// <param name="viewFactory">Creates the view for a page, given its creation context. Must not return <see langword="null"/>.</param>

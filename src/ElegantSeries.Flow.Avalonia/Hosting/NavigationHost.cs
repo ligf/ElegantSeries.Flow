@@ -145,6 +145,7 @@ public class NavigationHost : ContentControl, IDisposable
     /// immediately re-displays the new region's current page (or clears the host
     /// when the region is empty), so it can be data-bound.
     /// </summary>
+    /// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
     /// <exception cref="ObjectDisposedException">The host has been disposed.</exception>
     public string RegionName
     {

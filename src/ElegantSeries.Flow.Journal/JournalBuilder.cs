@@ -37,6 +37,12 @@ public sealed class JournalBuilder
     /// format — the journal treats snapshots as opaque strings. Registering
     /// the same type twice replaces the earlier pair.
     /// </summary>
+    /// <typeparam name="TParameter">The parameter type the serializer pair handles.</typeparam>
+    /// <param name="serialize">Serializes a parameter to its snapshot string.</param>
+    /// <param name="deserialize">Restores a parameter from its snapshot string.</param>
+    /// <returns>This builder, for chaining.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="serialize"/>
+    /// or <paramref name="deserialize"/> is <see langword="null"/>.</exception>
     public JournalBuilder RegisterParameter<TParameter>(
         Func<TParameter, string> serialize,
         Func<string, TParameter> deserialize)
@@ -54,6 +60,10 @@ public sealed class JournalBuilder
     /// not dispose it. An explicitly configured store wins over a store
     /// the application registered directly in the service collection.
     /// </summary>
+    /// <param name="store">The store instance to use.</param>
+    /// <returns>This builder, for chaining.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="store"/> is
+    /// <see langword="null"/>.</exception>
     public JournalBuilder UseStore(INavigationJournalStore store)
     {
         ArgumentNullException.ThrowIfNull(store);
@@ -68,6 +78,12 @@ public sealed class JournalBuilder
     /// An explicitly configured store wins over a store the application
     /// registered directly in the service collection.
     /// </summary>
+    /// <param name="path">The entries file path the store writes to.</param>
+    /// <returns>This builder, for chaining.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="path"/> is
+    /// <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="path"/> is empty
+    /// or whitespace.</exception>
     public JournalBuilder UseJsonFileStore(string path)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path);

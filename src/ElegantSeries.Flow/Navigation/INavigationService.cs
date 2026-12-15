@@ -318,24 +318,36 @@ public interface INavigationService
     /// Subscribes to <see cref="RegionNavigated"/>. Dispose the returned object
     /// to unsubscribe — safer than manual <c>-=</c> for hosts with complex lifetimes.
     /// </summary>
+    /// <param name="handler">The handler invoked for each <see cref="RegionNavigated"/> notification.</param>
+    /// <returns>A subscription handle; disposing it unsubscribes <paramref name="handler"/>.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="handler"/> is <see langword="null"/>.</exception>
     IDisposable SubscribeRegionNavigated(Action<string, INavigationViewModel> handler);
 
     /// <summary>
     /// Subscribes to <see cref="ViewModelReleased"/>. Dispose the returned object
     /// to unsubscribe.
     /// </summary>
+    /// <param name="handler">The handler invoked for each <see cref="ViewModelReleased"/> notification.</param>
+    /// <returns>A subscription handle; disposing it unsubscribes <paramref name="handler"/>.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="handler"/> is <see langword="null"/>.</exception>
     IDisposable SubscribeViewModelReleased(Action<string, INavigationViewModel> handler);
 
     /// <summary>
     /// Subscribes to <see cref="RegionCacheCleared"/>. Dispose the returned object
     /// to unsubscribe.
     /// </summary>
+    /// <param name="handler">The handler invoked for each <see cref="RegionCacheCleared"/> notification.</param>
+    /// <returns>A subscription handle; disposing it unsubscribes <paramref name="handler"/>.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="handler"/> is <see langword="null"/>.</exception>
     IDisposable SubscribeRegionCacheCleared(Action<string> handler);
 
     /// <summary>
     /// Subscribes to <see cref="SubscriberError"/>. Dispose the returned object
     /// to unsubscribe.
     /// </summary>
+    /// <param name="handler">The handler invoked for each reported error.</param>
+    /// <returns>A subscription handle; disposing it unsubscribes <paramref name="handler"/>.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="handler"/> is <see langword="null"/>.</exception>
     IDisposable SubscribeSubscriberError(Action<Exception> handler);
 
     // ──────────────────────── Query Methods (Sync) ────────────────────────
@@ -361,6 +373,7 @@ public interface INavigationService
     /// </summary>
     /// <typeparam name="TViewModel">The ViewModel type to check.</typeparam>
     /// <param name="regionName">The navigation region. Defaults to <c>"MainRegion"</c>.</param>
+    /// <returns><see langword="true"/> if the region's active ViewModel is a <typeparamref name="TViewModel"/>; otherwise <see langword="false"/>.</returns>
     /// <remarks>After the service is disposed, returns <see langword="false"/> (the stacks are empty); query methods never throw <see cref="ObjectDisposedException"/>.</remarks>
     bool IsActive<TViewModel>(string regionName = DefaultRegionName) where TViewModel : INavigationViewModel;
 
@@ -437,11 +450,11 @@ public interface INavigationService
     /// Gets whether the calling execution flow is currently inside a page
     /// lifecycle callback of this service.
     /// </summary>
-    /// <returns>
+    /// <value>
     /// <see langword="true"/> while this service is invoking a page's navigation
     /// guard, <c>OnNavigatedTo</c> or <c>OnNavigatedFrom</c> on the calling flow
     /// and that invocation has not yet returned; otherwise <see langword="false"/>.
-    /// </returns>
+    /// </value>
     /// <remarks>
     /// <para>
     /// This is the same classification the service itself applies: a navigation
@@ -470,7 +483,7 @@ public interface INavigationService
     /// Gets whether the calling execution flow is currently inside the
     /// teardown of one of this service's page scopes.
     /// </summary>
-    /// <returns>
+    /// <value>
     /// <see langword="true"/> while the container disposal of a page scope
     /// belonging to this service is running on the calling flow — that is,
     /// while a service resolved from a page scope is being disposed through
@@ -479,7 +492,7 @@ public interface INavigationService
     /// service's disposal machinery (a page leaving, a cache clear, or the
     /// service's own cleanup) — and that teardown has not yet returned;
     /// otherwise <see langword="false"/>.
-    /// </returns>
+    /// </value>
     /// <remarks>
     /// This is the same classification the service itself applies: calling
     /// the service's <c>DisposeAsync</c> while this property is
@@ -703,6 +716,7 @@ public interface INavigationService
     /// Navigates back to the nearest page of the specified type on the
     /// region's stack, removing every page above it.
     /// </summary>
+    /// <typeparam name="TViewModel">The ViewModel type of the target page.</typeparam>
     /// <param name="regionName">The target region. Defaults to <c>"MainRegion"</c>.</param>
     /// <param name="cancellationToken">
     /// Cooperative cancellation, with the same semantics as
@@ -756,6 +770,8 @@ public interface INavigationService
     /// that the recognition gate claims for the specified parameter,
     /// removing every page above it.
     /// </summary>
+    /// <typeparam name="TViewModel">The ViewModel type of the target page.</typeparam>
+    /// <typeparam name="TParam">The type of the identifying parameter.</typeparam>
     /// <param name="parameter">
     /// The parameter identifying the target page, through the same
     /// recognition gate as a forward navigation: a page implementing
@@ -775,6 +791,12 @@ public interface INavigationService
     /// the claimed page already is the active page, or the service was
     /// disposed.
     /// </returns>
+    /// <exception cref="ArgumentException">
+    /// Thrown when the target ViewModel consumes its parameter through a
+    /// strongly-typed lifecycle interface (<see cref="INavigationAware{TParam}"/>
+    /// or <see cref="INavigationAwareAsync{TParam}"/>) and the parameter supplied
+    /// for the re-activation is not of the expected type.
+    /// </exception>
     /// <exception cref="OperationCanceledException">
     /// Thrown when <paramref name="cancellationToken"/> is cancelled before this
     /// call completes; cancellation while the request is still pending also
@@ -826,6 +848,10 @@ public interface INavigationService
     /// call completes; cancellation while the request is still pending also
     /// withdraws the request.
     /// </exception>
+    /// <exception cref="InvalidOperationException">
+    /// Thrown when the resolved ViewModel instance already lives on another
+    /// region's stack.
+    /// </exception>
     /// <exception cref="ObjectDisposedException">
     /// Thrown when the service has been disposed.
     /// </exception>
@@ -866,10 +892,20 @@ public interface INavigationService
     /// Thrown when <paramref name="retention"/> is not a defined
     /// <see cref="NavigationRetention"/> value.
     /// </exception>
+    /// <exception cref="ArgumentException">
+    /// Thrown when the target ViewModel consumes its parameter through a
+    /// strongly-typed lifecycle interface (<see cref="INavigationAware{TParam}"/>
+    /// or <see cref="INavigationAwareAsync{TParam}"/>) and the parameter supplied
+    /// for the navigation is not of the expected type.
+    /// </exception>
     /// <exception cref="OperationCanceledException">
     /// Thrown when <paramref name="cancellationToken"/> is cancelled before this
     /// call completes; cancellation while the request is still pending also
     /// withdraws the request.
+    /// </exception>
+    /// <exception cref="InvalidOperationException">
+    /// Thrown when the resolved ViewModel instance already lives on another
+    /// region's stack.
     /// </exception>
     /// <exception cref="ObjectDisposedException">
     /// Thrown when the service has been disposed.
@@ -889,6 +925,7 @@ public interface INavigationService
     /// Synchronously removes every covered page of the specified type from
     /// the region's stack.
     /// </summary>
+    /// <typeparam name="TViewModel">The ViewModel type of the pages to remove.</typeparam>
     /// <param name="regionName">The navigation region. Defaults to <c>"MainRegion"</c>.</param>
     /// <returns>The number of pages removed.</returns>
     /// <exception cref="TimeoutException">
@@ -946,6 +983,8 @@ public interface INavigationService
     /// recognition gate claims for the specified parameter from the region's
     /// stack.
     /// </summary>
+    /// <typeparam name="TViewModel">The ViewModel type of the pages to remove.</typeparam>
+    /// <typeparam name="TParam">The type of the identifying parameter.</typeparam>
     /// <param name="parameter">
     /// The parameter identifying the pages to remove, through the same
     /// recognition gate as a forward navigation: a page implementing

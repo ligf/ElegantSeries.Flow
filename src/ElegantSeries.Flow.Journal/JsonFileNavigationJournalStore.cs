@@ -60,7 +60,9 @@ public sealed class JsonFileNavigationJournalStore : INavigationJournalStore, ID
     }
 
     /// <summary>Creates a store writing to the given entries file path.</summary>
-    /// <exception cref="ArgumentException"><paramref name="path"/> is null
+    /// <exception cref="ArgumentNullException"><paramref name="path"/> or
+    /// <paramref name="options"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="path"/> is empty
     /// or whitespace.</exception>
     /// <exception cref="ArgumentOutOfRangeException">
     /// <see cref="JournalOptions.MaxHistoryEntries"/> is not positive.</exception>

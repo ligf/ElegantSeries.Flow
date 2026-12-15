@@ -62,6 +62,15 @@ namespace ElegantSeries.Flow.Navigation;
 /// around by the navigation service.
 /// </para>
 /// </remarks>
+/// <param name="serviceProvider">
+/// The root service provider page scopes are created from; must expose an
+/// <see cref="IServiceScopeFactory"/> (Microsoft.Extensions.DependencyInjection
+/// or any container providing one).
+/// </param>
+/// <param name="options">
+/// The navigation options; <see langword="null"/> uses the defaults. The
+/// instance is read live on every use, not snapshotted.
+/// </param>
 public sealed partial class NavigationService(IServiceProvider serviceProvider, NavigationOptions? options = null) : INavigationService, IDisposable, IAsyncDisposable, IDefinitiveCurrentPageQuery
 {
     // ────────────────────────────── Fields ──────────────────────────────
@@ -799,9 +808,8 @@ public sealed partial class NavigationService(IServiceProvider serviceProvider, 
                 var removed = RemoveRegionCacheEntriesLocked(regionName);
                 cacheHadEntries = removed.Count > 0;
                 // Mutual exclusion: cache entries are never on a stack, so no
-                // self-dispose guard is needed. A reentrant call from within a
-                // lifecycle callback simply clears entries that do not include
-                // the running page (it lives on the stack, not in the cache).
+                // self-dispose guard is needed; a reentrant call from within a
+                // lifecycle callback was already rejected above.
                 // Signal in-flight callbacks to stop. Sync ClearCache cannot wait
                 // for async callbacks without risking deadlock, but it must cancel
                 // their tokens before the scopes are released below.

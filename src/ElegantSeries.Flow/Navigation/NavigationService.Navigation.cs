@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using System.Runtime.ExceptionServices;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace ElegantSeries.Flow.Navigation;
@@ -541,7 +542,7 @@ public sealed partial class NavigationService
                 queueLandedEntry.ExitInFlightLifecycle(toGate);
             }
 
-            throw queueError;
+            ExceptionDispatchInfo.Capture(queueError).Throw();
         }
 
         if (canceled)
@@ -573,7 +574,7 @@ public sealed partial class NavigationService
             foreach (var vm in work.NavigationChangedNotifications)
             {
                 try { RaiseNavigationChangedNotification(vm); }
-                catch { }
+                catch (Exception ex) { ReportSubscriberError(ex); }
             }
 
             CompleteIntent(intent, result: false);

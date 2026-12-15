@@ -108,6 +108,7 @@ public static class FlowServiceCollectionExtensions
     /// <param name="services">The service collection.</param>
     /// <param name="configure">Configures <see cref="NavigationOptions"/>.</param>
     /// <param name="lifetime">Singleton (default, one service per app) or Scoped (one per window/scope).</param>
+    /// <returns>The same <paramref name="services"/> collection, for chaining.</returns>
     /// <exception cref="ArgumentNullException">
     /// <paramref name="services"/> or <paramref name="configure"/> is <see langword="null"/>.
     /// </exception>

@@ -1353,7 +1353,7 @@ public sealed class ViewForGenerator : IIncrementalGenerator
     }
 
     /// <summary>
-    /// True when the mapping already has a diagnostic error (FLOWGEN003-006/008-012).
+    /// True when the mapping already has a diagnostic error (FLOWGEN003-006/008-012/017).
     /// Such mappings are excluded from the duplicate check to avoid noise diagnostics.
     /// </summary>
     private static bool HasMappingError(ViewMapping mapping) =>
