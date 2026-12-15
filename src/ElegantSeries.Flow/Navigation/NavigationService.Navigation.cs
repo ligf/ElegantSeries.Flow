@@ -569,14 +569,9 @@ public sealed partial class NavigationService
 
         if (!success)
         {
-            // The service was disposed mid-hop: fire the queued PropertyChanged
-            // notifications (silent sets happened under the lock) and stop.
-            foreach (var vm in work.NavigationChangedNotifications)
-            {
-                try { RaiseNavigationChangedNotification(vm); }
-                catch (Exception ex) { ReportSubscriberError(ex); }
-            }
-
+            // The service was disposed mid-hop (or its stacks were cleared
+            // under it): the commit never ran, so no silent sets happened
+            // and there are no queued notifications to fire.
             CompleteIntent(intent, result: false);
             return new HopResult(null, null, null);
         }

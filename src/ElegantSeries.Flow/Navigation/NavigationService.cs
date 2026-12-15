@@ -63,7 +63,7 @@ namespace ElegantSeries.Flow.Navigation;
 /// </para>
 /// </remarks>
 /// <param name="serviceProvider">
-/// The root service provider page scopes are created from; must expose an
+/// The service provider page scopes are created from; must expose an
 /// <see cref="IServiceScopeFactory"/> (Microsoft.Extensions.DependencyInjection
 /// or any container providing one).
 /// </param>

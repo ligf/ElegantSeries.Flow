@@ -695,6 +695,13 @@ public interface INavigationService
     /// page window, vetoed by the current page's leave guard, the stack has one or
     /// fewer pages, or the service was disposed.
     /// </returns>
+    /// <exception cref="ArgumentException">
+    /// Thrown when the page being returned to consumes its parameter through a
+    /// strongly-typed lifecycle interface (<see cref="INavigationAware{TParam}"/>
+    /// or <see cref="INavigationAwareAsync{TParam}"/>) and the parameter it was
+    /// last activated with — the one this re-activation delivers — is not of
+    /// the expected type.
+    /// </exception>
     /// <exception cref="OperationCanceledException">
     /// Thrown when <paramref name="cancellationToken"/> is cancelled before this
     /// call completes; cancellation while the request is still pending also
@@ -732,6 +739,13 @@ public interface INavigationService
     /// the type is on the stack, the nearest such page already is the active
     /// page, or the service was disposed.
     /// </returns>
+    /// <exception cref="ArgumentException">
+    /// Thrown when the target ViewModel consumes its parameter through a
+    /// strongly-typed lifecycle interface (<see cref="INavigationAware{TParam}"/>
+    /// or <see cref="INavigationAwareAsync{TParam}"/>) and the parameter it was
+    /// last activated with — the one this re-activation delivers — is not of
+    /// the expected type.
+    /// </exception>
     /// <exception cref="OperationCanceledException">
     /// Thrown when <paramref name="cancellationToken"/> is cancelled before this
     /// call completes; cancellation while the request is still pending also
@@ -842,6 +856,13 @@ public interface INavigationService
     /// <exception cref="ArgumentOutOfRangeException">
     /// Thrown when <paramref name="retention"/> is not a defined
     /// <see cref="NavigationRetention"/> value.
+    /// </exception>
+    /// <exception cref="ArgumentException">
+    /// Thrown when the target ViewModel consumes its parameter through a
+    /// strongly-typed lifecycle interface (<see cref="INavigationAware{TParam}"/>
+    /// or <see cref="INavigationAwareAsync{TParam}"/>) whose parameter type
+    /// does not accept the <see langword="null"/> parameter this overload
+    /// navigates with.
     /// </exception>
     /// <exception cref="OperationCanceledException">
     /// Thrown when <paramref name="cancellationToken"/> is cancelled before this

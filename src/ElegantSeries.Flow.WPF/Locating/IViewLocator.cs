@@ -57,8 +57,10 @@ public interface IViewLocator
     /// when view creation depends on the region or the navigation parameter.
     /// The factory runs on the UI thread each time a view is created. The
     /// navigation host caches views per ViewModel instance, so in the hosted
-    /// flow it runs once per instance and cannot be used to change the view
-    /// of a kept-alive page on re-activation.
+    /// flow it runs once per successfully created view — a factory that
+    /// throws or returns <see langword="null"/> leaves nothing cached and is
+    /// retried on the next navigation — and it cannot be used to change the
+    /// view of a kept-alive page on re-activation.
     /// </summary>
     /// <typeparam name="TViewModel">The ViewModel type the view is created for.</typeparam>
     /// <param name="viewFactory">Creates the view for a page, given its creation context. Must not return <see langword="null"/>.</param>
