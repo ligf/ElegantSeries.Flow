@@ -42,9 +42,12 @@ public abstract class BaseView<TViewModel> : UserControl
     /// <param name="oldValue">The previous ViewModel, or <see langword="null"/> if there was none.</param>
     /// <param name="newValue">The new ViewModel, or <see langword="null"/> if the <c>DataContext</c> was cleared or set to an incompatible value.</param>
     /// <remarks>
-    /// Runs on the UI thread. Override this to perform view-side initialization
-    /// that needs the ViewModel, such as subscribing to its events. Remember to
-    /// unsubscribe from <paramref name="oldValue"/> when it is replaced.
+    /// Runs on the UI thread when the view is shown by the navigation host,
+    /// which marshals view updates there (Avalonia itself does not enforce
+    /// thread affinity for a detached view's <c>DataContext</c>). Override
+    /// this to perform view-side initialization that needs the ViewModel,
+    /// such as subscribing to its events. Remember to unsubscribe from
+    /// <paramref name="oldValue"/> when it is replaced.
     /// </remarks>
     protected virtual void OnViewModelChanged(TViewModel? oldValue, TViewModel? newValue)
     {
