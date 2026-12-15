@@ -43,7 +43,20 @@ public static class FlowViewServiceExtensions
     /// <c>BuildServiceProvider()</c> would be silently ignored. As a side
     /// benefit, configuration errors fail fast at startup.
     /// </para>
+    /// <para>
+    /// The navigation service itself (<c>ElegantSeries.Flow</c>) is registered
+    /// separately; this method only covers the WPF view layer.
+    /// </para>
     /// </remarks>
+    /// <example>
+    /// <code>
+    /// services.AddElegantSeriesFlowViews(locator =>
+    /// {
+    ///     locator.RegisterTransient&lt;HomeView, HomeViewModel&gt;();
+    ///     locator.RegisterSingleton&lt;MenuView, MenuViewModel&gt;();
+    /// });
+    /// </code>
+    /// </example>
     public static IServiceCollection AddElegantSeriesFlowViews(
         this IServiceCollection services,
         Action<IViewLocator>? configure = null)

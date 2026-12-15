@@ -58,6 +58,16 @@ public sealed class ViewLocator : IViewLocator
         => _registry.Register<TViewModel>(_ => new TView());
 
     /// <inheritdoc />
+    public void Register<TViewModel>(Func<TViewModel, Control> viewFactory)
+        where TViewModel : INavigationViewModel
+        => _registry.Register(viewFactory);
+
+    /// <inheritdoc />
+    public void RegisterFactory<TViewModel>(Func<ViewCreationContext, Control> viewFactory)
+        where TViewModel : INavigationViewModel
+        => _registry.RegisterFactory<TViewModel>(viewFactory);
+
+    /// <inheritdoc />
     public void RegisterTransient<TView, [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)] TViewModel>()
         where TView : Control, new()
         where TViewModel : class, INavigationViewModel
@@ -76,16 +86,6 @@ public sealed class ViewLocator : IViewLocator
         Register<TView, TViewModel>();
         _services!.AddSingleton<TViewModel>();
     }
-
-    /// <inheritdoc />
-    public void Register<TViewModel>(Func<TViewModel, Control> viewFactory)
-        where TViewModel : INavigationViewModel
-        => _registry.Register(viewFactory);
-
-    /// <inheritdoc />
-    public void RegisterFactory<TViewModel>(Func<ViewCreationContext, Control> viewFactory)
-        where TViewModel : INavigationViewModel
-        => _registry.RegisterFactory<TViewModel>(viewFactory);
 
     /// <inheritdoc />
     public Control CreateView(INavigationViewModel viewModel)

@@ -64,7 +64,8 @@ public sealed class WpfDispatcher : IDispatcher
     /// <exception cref="ArgumentNullException"><paramref name="dispatcher"/> is <see langword="null"/>.</exception>
     public WpfDispatcher(Dispatcher dispatcher)
     {
-        _dispatcher = dispatcher ?? throw new ArgumentNullException(nameof(dispatcher));
+        ArgumentNullException.ThrowIfNull(dispatcher);
+        _dispatcher = dispatcher;
     }
 
     /// <inheritdoc />
@@ -75,6 +76,6 @@ public sealed class WpfDispatcher : IDispatcher
     {
         ArgumentNullException.ThrowIfNull(action);
         // View switching is user-visible; prioritize above input handling.
-        _dispatcher.BeginInvoke(action, System.Windows.Threading.DispatcherPriority.Render);
+        _dispatcher.BeginInvoke(action, DispatcherPriority.Render);
     }
 }

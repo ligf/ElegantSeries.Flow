@@ -4,7 +4,7 @@ using ElegantSeries.Flow.Mvvm;
 namespace ElegantSeries.Flow.Samples.Shared;
 
 /// <summary>
-/// Q2 temp page: leaving the KeepAlive page and coming back via "返回".
+/// Q2 temp page: leaving the KeepAlive page and coming back via "Back".
 /// </summary>
 public sealed partial class KeepAliveTempViewModel : BaseViewModel
 {

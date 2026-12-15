@@ -1,6 +1,7 @@
 using System.Runtime.CompilerServices;
 using System.Threading.Channels;
 using ElegantSeries.Flow.Navigation;
+using static ElegantSeries.Flow.Navigation.NavigationDefaults;
 
 namespace ElegantSeries.Flow.Journal;
 
@@ -403,27 +404,27 @@ public sealed class JournalNavigationService : INavigationService, IDisposable, 
     // ──────────────────────────── Queries (pure forwarding) ────────────────────────────
 
     /// <inheritdoc/>
-    public bool CanGoBack(string regionName = NavigationDefaults.DefaultRegionName) => _inner.CanGoBack(regionName);
+    public bool CanGoBack(string regionName = DefaultRegionName) => _inner.CanGoBack(regionName);
 
     /// <inheritdoc/>
-    public INavigationViewModel? GetCurrentViewModel(string regionName = NavigationDefaults.DefaultRegionName) =>
+    public INavigationViewModel? GetCurrentViewModel(string regionName = DefaultRegionName) =>
         _inner.GetCurrentViewModel(regionName);
 
     /// <inheritdoc/>
-    public bool IsActive<TViewModel>(string regionName = NavigationDefaults.DefaultRegionName)
+    public bool IsActive<TViewModel>(string regionName = DefaultRegionName)
         where TViewModel : INavigationViewModel =>
         _inner.IsActive<TViewModel>(regionName);
 
     /// <inheritdoc/>
-    public NavigationRetention? GetCurrentRetention(string regionName = NavigationDefaults.DefaultRegionName) =>
+    public NavigationRetention? GetCurrentRetention(string regionName = DefaultRegionName) =>
         _inner.GetCurrentRetention(regionName);
 
     /// <inheritdoc/>
-    public object? GetCurrentParameter(INavigationViewModel viewModel, string regionName = NavigationDefaults.DefaultRegionName) =>
+    public object? GetCurrentParameter(INavigationViewModel viewModel, string regionName = DefaultRegionName) =>
         _inner.GetCurrentParameter(viewModel, regionName);
 
     /// <inheritdoc/>
-    public IReadOnlyList<INavigationViewModel> GetNavigationStack(string regionName = NavigationDefaults.DefaultRegionName) =>
+    public IReadOnlyList<INavigationViewModel> GetNavigationStack(string regionName = DefaultRegionName) =>
         _inner.GetNavigationStack(regionName);
 
     /// <inheritdoc/>
@@ -440,7 +441,7 @@ public sealed class JournalNavigationService : INavigationService, IDisposable, 
 
     /// <inheritdoc/>
     public async Task<bool> NavigateToAsync<[System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicConstructors)] TViewModel>(
-        string regionName = NavigationDefaults.DefaultRegionName,
+        string regionName = DefaultRegionName,
         NavigationOperation operation = NavigationOperation.Push,
         NavigationRetention retention = NavigationRetention.Destroy,
         bool refreshIfActive = false,
@@ -469,7 +470,7 @@ public sealed class JournalNavigationService : INavigationService, IDisposable, 
     /// <inheritdoc/>
     public async Task<bool> NavigateToAsync<[System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicConstructors)] TViewModel, TParam>(
         TParam parameter,
-        string regionName = NavigationDefaults.DefaultRegionName,
+        string regionName = DefaultRegionName,
         NavigationOperation operation = NavigationOperation.Push,
         NavigationRetention retention = NavigationRetention.Destroy,
         bool refreshIfActive = false,
@@ -498,7 +499,7 @@ public sealed class JournalNavigationService : INavigationService, IDisposable, 
 
     /// <inheritdoc/>
     public async Task<bool> SetRootAsync<[System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicConstructors)] TViewModel>(
-        string regionName = NavigationDefaults.DefaultRegionName,
+        string regionName = DefaultRegionName,
         NavigationRetention retention = NavigationRetention.Destroy,
         CancellationToken cancellationToken = default)
         where TViewModel : INavigationViewModel
@@ -525,7 +526,7 @@ public sealed class JournalNavigationService : INavigationService, IDisposable, 
     /// <inheritdoc/>
     public async Task<bool> SetRootAsync<[System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicConstructors)] TViewModel, TParam>(
         TParam parameter,
-        string regionName = NavigationDefaults.DefaultRegionName,
+        string regionName = DefaultRegionName,
         NavigationRetention retention = NavigationRetention.Destroy,
         CancellationToken cancellationToken = default)
         where TViewModel : INavigationViewModel
@@ -554,7 +555,7 @@ public sealed class JournalNavigationService : INavigationService, IDisposable, 
 
     /// <inheritdoc/>
     public async Task<bool> GoBackAsync(
-        string regionName = NavigationDefaults.DefaultRegionName,
+        string regionName = DefaultRegionName,
         CancellationToken cancellationToken = default)
     {
         var region = NormalizeRegion(regionName);
@@ -574,7 +575,7 @@ public sealed class JournalNavigationService : INavigationService, IDisposable, 
 
     /// <inheritdoc/>
     public async Task<bool> GoBackToAsync<TViewModel>(
-        string regionName = NavigationDefaults.DefaultRegionName,
+        string regionName = DefaultRegionName,
         CancellationToken cancellationToken = default)
         where TViewModel : INavigationViewModel
     {
@@ -596,7 +597,7 @@ public sealed class JournalNavigationService : INavigationService, IDisposable, 
     /// <inheritdoc/>
     public async Task<bool> GoBackToAsync<TViewModel, TParam>(
         TParam parameter,
-        string regionName = NavigationDefaults.DefaultRegionName,
+        string regionName = DefaultRegionName,
         CancellationToken cancellationToken = default)
         where TViewModel : INavigationViewModel
     {
@@ -623,7 +624,7 @@ public sealed class JournalNavigationService : INavigationService, IDisposable, 
     // ──────────────────────────── Removal & cache ────────────────────────────
 
     /// <inheritdoc/>
-    public int Remove<TViewModel>(string regionName = NavigationDefaults.DefaultRegionName)
+    public int Remove<TViewModel>(string regionName = DefaultRegionName)
         where TViewModel : INavigationViewModel
     {
         var removed = _inner.Remove<TViewModel>(regionName);
@@ -636,7 +637,7 @@ public sealed class JournalNavigationService : INavigationService, IDisposable, 
     }
 
     /// <inheritdoc/>
-    public int Remove<TViewModel, TParam>(TParam parameter, string regionName = NavigationDefaults.DefaultRegionName)
+    public int Remove<TViewModel, TParam>(TParam parameter, string regionName = DefaultRegionName)
         where TViewModel : INavigationViewModel
     {
         var removed = _inner.Remove<TViewModel, TParam>(parameter, regionName);

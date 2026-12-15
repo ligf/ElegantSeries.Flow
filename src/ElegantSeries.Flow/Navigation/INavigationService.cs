@@ -587,7 +587,6 @@ public interface INavigationService
     Task<bool> NavigateToAsync<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)] TViewModel>(
         string regionName = DefaultRegionName,
         NavigationOperation operation = NavigationOperation.Push,
-
         NavigationRetention retention = NavigationRetention.Destroy,
         bool refreshIfActive = false,
         CancellationToken cancellationToken = default)
@@ -655,7 +654,6 @@ public interface INavigationService
         TParam parameter,
         string regionName = DefaultRegionName,
         NavigationOperation operation = NavigationOperation.Push,
-
         NavigationRetention retention = NavigationRetention.Destroy,
         bool refreshIfActive = false,
         CancellationToken cancellationToken = default)

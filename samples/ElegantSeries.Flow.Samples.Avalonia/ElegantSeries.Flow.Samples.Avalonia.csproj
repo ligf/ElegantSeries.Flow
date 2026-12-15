@@ -5,6 +5,10 @@
     <IsPackable>false</IsPackable>
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- NU1903: known high-severity advisory in Microsoft.DotNet.ILCompiler,
+         the build-time-only AOT compiler; it never ships with this sample. -->
+    <NoWarn>$(NoWarn);NU1903</NoWarn>
     <ImplicitUsings>enable</ImplicitUsings>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
     <PublishAot>true</PublishAot>
