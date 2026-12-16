@@ -54,6 +54,10 @@ public sealed class JsonFileNavigationJournalStore : INavigationJournalStore, ID
 
     /// <summary>Creates a store writing to the given entries file path,
     /// with the default options.</summary>
+    /// <exception cref="ArgumentNullException"><paramref name="path"/> is
+    /// <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="path"/> is empty
+    /// or whitespace.</exception>
     public JsonFileNavigationJournalStore(string path)
         : this(path, new JournalOptions())
     {
