@@ -280,10 +280,11 @@ disposed when the page leaves, so a view that needs services should capture the
 application's root provider in the factory closure, or receive them through its
 ViewModel.
 
-Factories run on the UI thread, once per ViewModel instance: the host caches the
-created view per instance, so a factory decides which view a page gets when it
-is first created. It is not consulted again when a kept-alive page is
-re-activated, and cannot swap the view at that point.
+Factories run on the UI thread each time a view is created: the host caches the
+created view per ViewModel instance, so a factory decides which view a page
+gets when it is first created — a factory that throws or returns null leaves
+nothing cached and is retried on the next navigation. It is not consulted again
+when a kept-alive page is re-activated, and cannot swap the view at that point.
 
 ## Navigation operations and retention
 

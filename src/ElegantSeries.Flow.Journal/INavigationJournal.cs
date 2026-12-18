@@ -15,6 +15,8 @@ namespace ElegantSeries.Flow.Journal;
 public interface INavigationJournal
 {
     /// <summary>Returns the retained history entries, oldest first.</summary>
+    /// <param name="cancellationToken">Cancels the read.</param>
+    /// <returns>The retained entries in append order; empty when none are retained.</returns>
     Task<IReadOnlyList<JournalEntry>> GetEntriesAsync(CancellationToken cancellationToken = default);
 
     /// <summary>
@@ -24,11 +26,15 @@ public interface INavigationJournal
     /// retention they were navigated with; the KeepAlive cache is not
     /// captured.
     /// </summary>
+    /// <param name="cancellationToken">Cancels the capture and the save.</param>
+    /// <returns>The captured snapshot, as saved to the store.</returns>
     Task<JournalSnapshot> CaptureSnapshotAsync(CancellationToken cancellationToken = default);
 
     /// <summary>Returns the snapshot most recently saved through
     /// <see cref="CaptureSnapshotAsync"/> (or by a previous process, for
     /// persistent stores), or null when none exists.</summary>
+    /// <param name="cancellationToken">Cancels the read.</param>
+    /// <returns>The saved snapshot, or <see langword="null"/> when none exists.</returns>
     Task<JournalSnapshot?> LoadSnapshotAsync(CancellationToken cancellationToken = default);
 
     /// <summary>
@@ -45,6 +51,13 @@ public interface INavigationJournal
     /// <see cref="JournalRestoreResult"/>; a page failure never makes this
     /// method throw.
     /// </summary>
+    /// <param name="snapshot">The snapshot to restore.</param>
+    /// <param name="navigatePage">
+    /// Performs one page's navigation and returns its fate
+    /// (<see langword="true"/> when the navigation was executed).
+    /// </param>
+    /// <param name="cancellationToken">Cancels the restore between pages.</param>
+    /// <returns>The per-region restore outcomes.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="snapshot"/>
     /// or <paramref name="navigatePage"/> is null.</exception>
     /// <exception cref="ArgumentException">The snapshot is structurally
@@ -61,6 +74,7 @@ public interface INavigationJournal
 
     /// <summary>Removes all history entries and the saved snapshot from
     /// the store.</summary>
+    /// <param name="cancellationToken">Cancels the clear.</param>
     /// <remarks>
     /// The clear is linearized against recording: every entry whose
     /// recording was decided before this call — including entries still
@@ -101,6 +115,10 @@ public sealed class NavigationJournal : INavigationJournal
     /// <summary>Creates the facade over one decorated navigation service
     /// and its store. Normally resolved from the container after
     /// <c>AddElegantSeriesFlowJournal</c>.</summary>
+    /// <param name="navigation">The decorated navigation service whose journal this facade reads.</param>
+    /// <param name="store">The store the journal persists to.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="navigation"/>
+    /// or <paramref name="store"/> is <see langword="null"/>.</exception>
     public NavigationJournal(JournalNavigationService navigation, INavigationJournalStore store)
     {
         ArgumentNullException.ThrowIfNull(navigation);

@@ -7177,6 +7177,10 @@ public class NavigationServiceTests
             await _navigationService.NavigateToAsync<StackBaseViewModel>()
                 .WaitAsync(TimeSpan.FromSeconds(10)));
         Assert.Equal("Detach boom.", ex.Message);
+        // The fault preserves the original stack: the detach throw site is
+        // in the trace. A plain `throw queueError;` rethrow would reset the
+        // trace to the hop's rethrow point and lose this frame.
+        Assert.Contains("SetNavigationSilent", ex.StackTrace);
 
         await WaitUntilAsync(() => StackTopViewModel.DisposedCount == 1
             && DetachThrowingViewModel.DisposedCount == 1

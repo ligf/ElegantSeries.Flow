@@ -11,11 +11,11 @@ namespace ElegantSeries.Flow.Avalonia.Locating;
 /// </summary>
 /// <remarks>
 /// <para>
-/// Registration is explicit and compile-time generic: no reflection, no source
-/// generators, and no runtime type scanning are involved, so the locator is
-/// Native AOT and trimming safe. Lookup is a dictionary keyed by the exact
-/// runtime type of the ViewModel (<see cref="object.GetType"/>): a derived
-/// ViewModel type does not inherit its base type's registration.
+/// Registration is explicit and compile-time generic: no reflection and no
+/// runtime type scanning are involved, and no source generator is required,
+/// so the locator is Native AOT and trimming safe. Views are resolved by the
+/// exact runtime type of the ViewModel (<see cref="object.GetType"/>): a
+/// derived ViewModel type does not inherit its base type's registration.
 /// </para>
 /// <para>
 /// Register all view/view-model pairs once at application startup, before any
@@ -65,9 +65,12 @@ public interface IViewLocator
     /// view is created for: the ViewModel, the region it is displayed in, and
     /// the parameter it was most recently activated with. Use this overload
     /// when view creation depends on the region or the navigation parameter.
-    /// The factory runs on the UI thread, once per ViewModel instance (views
-    /// are cached per instance), so it cannot be used to change the view of a
-    /// kept-alive page on re-activation.
+    /// The factory runs on the UI thread each time a view is created. The
+    /// navigation host caches views per ViewModel instance, so in the hosted
+    /// flow it runs once per successfully created view — a factory that
+    /// throws or returns <see langword="null"/> leaves nothing cached and is
+    /// retried on the next navigation — and it cannot be used to change the
+    /// view of a kept-alive page on re-activation.
     /// </summary>
     /// <typeparam name="TViewModel">The ViewModel type the view is created for.</typeparam>
     /// <param name="viewFactory">Creates the view for a page, given its creation context. Must not return <see langword="null"/>.</param>
