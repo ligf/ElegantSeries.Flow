@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using ElegantSeries.Flow.Navigation;
+using static ElegantSeries.Flow.Navigation.NavigationDefaults;
 
 namespace ElegantSeries.Flow.Routing;
 
@@ -68,7 +69,7 @@ public sealed class RouteTableBuilder
     /// not a defined value.</exception>
     public RouteTableBuilder Map<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)] TViewModel>(
         string pattern,
-        string region = NavigationDefaults.DefaultRegionName,
+        string region = DefaultRegionName,
         NavigationOperation operation = NavigationOperation.Push,
         NavigationRetention retention = NavigationRetention.Destroy)
         where TViewModel : INavigationViewModel
@@ -112,7 +113,7 @@ public sealed class RouteTableBuilder
     public RouteTableBuilder Map<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)] TViewModel, TParam>(
         string pattern,
         Func<RouteMatch, TParam> parameterFactory,
-        string region = NavigationDefaults.DefaultRegionName,
+        string region = DefaultRegionName,
         NavigationOperation operation = NavigationOperation.Push,
         NavigationRetention retention = NavigationRetention.Destroy)
         where TViewModel : INavigationViewModel

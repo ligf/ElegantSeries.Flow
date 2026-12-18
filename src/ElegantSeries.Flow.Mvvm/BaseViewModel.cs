@@ -96,7 +96,6 @@ public abstract partial class BaseViewModel : ObservableObject, INavigationViewM
     protected Task<bool> NavigateToAsync<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)] TViewModel>(
         string regionName = DefaultRegionName,
         NavigationOperation operation = NavigationOperation.Push,
-
         NavigationRetention retention = NavigationRetention.Destroy,
         bool refreshIfActive = false,
         CancellationToken cancellationToken = default)
@@ -139,7 +138,6 @@ public abstract partial class BaseViewModel : ObservableObject, INavigationViewM
         TParam parameter,
         string regionName = DefaultRegionName,
         NavigationOperation operation = NavigationOperation.Push,
-
         NavigationRetention retention = NavigationRetention.Destroy,
         bool refreshIfActive = false,
         CancellationToken cancellationToken = default)
